@@ -3,101 +3,115 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Les: PV Bevindingen - Feedbackronde</title>
+    <title>Scherpte-test: PV & Spelling</title>
     <style>
-        body { font-family: Arial, sans-serif; line-height: 1.6; max-width: 800px; margin: 20px auto; padding: 20px; background-color: #f4f4f9; }
-        h1 { color: #2c3e50; }
-        .container { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-        textarea { width: 100%; height: 100px; margin-bottom: 10px; padding: 10px; border: 1px solid #ccc; border-radius: 4px; resize: vertical; }
-        button { background-color: #3498db; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; }
-        button:hover { background-color: #2980b9; }
-        .post { background: #fff; border-left: 5px solid #3498db; margin-top: 20px; padding: 15px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
-        .feedback-section { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #ddd; }
-        .feedback-item { font-size: 0.9em; background: #f9f9f9; padding: 5px 10px; margin-top: 5px; border-radius: 4px; font-style: italic; }
-        .feedback-input { height: 50px; margin-top: 10px; font-size: 0.85em; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #1a1a2e; color: #fff; margin: 0; padding: 20px; }
+        .container { max-width: 700px; margin: auto; background: #16213e; padding: 30px; border-radius: 12px; border-top: 5px solid #e94560; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        h1 { color: #00d2ff; text-align: center; text-transform: uppercase; letter-spacing: 2px; }
+        .timer { font-size: 24px; text-align: center; color: #ff4b2b; font-weight: bold; margin-bottom: 20px; border: 2px solid #ff4b2b; padding: 10px; border-radius: 8px; }
+        .question { margin-bottom: 25px; padding-bottom: 15px; border-bottom: 1px solid #0f3460; }
+        .question p { font-size: 1.1em; margin-bottom: 10px; color: #e0e0e0; }
+        label { display: block; background: #0f3460; padding: 12px; margin: 5px 0; border-radius: 6px; cursor: pointer; transition: 0.3s; border: 1px solid transparent; }
+        label:hover { background: #1a1a2e; border-color: #00d2ff; }
+        input[type="radio"] { margin-right: 15px; }
+        #submit-btn { display: block; width: 100%; padding: 15px; background: #00d2ff; color: #1a1a2e; border: none; border-radius: 8px; font-size: 1.2em; font-weight: bold; cursor: pointer; margin-top: 20px; }
+        #submit-btn:hover { background: #00a8cc; }
+        #results { display: none; margin-top: 20px; padding: 20px; background: #00d2ff; color: #1a1a2e; border-radius: 8px; text-align: center; font-size: 1.3em; }
+        .correct { color: #4caf50 !important; font-weight: bold; }
+        .wrong { color: #f44336 !important; font-weight: bold; }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h1>PV Bevindingen: Inleveren & Feedback</h1>
-    <p>Voer hieronder je tekst voor de 'Bevindingen' in. Na het plaatsen kun je feedback geven op het werk van je medestudenten.</p>
+    <h1>🚨 PV-Scherpte Test</h1>
+    <div class="timer" id="timer">Tijd over: 03:00</div>
     
-    <input type="text" id="studentName" placeholder="Je naam" style="width: 100%; padding: 8px; margin-bottom: 10px;">
-    <textarea id="pvText" placeholder="Schrijf hier je tekst voor de PV Bevindingen..."></textarea>
-    <button onclick="addPost()">Tekst Plaatsen</button>
+    <form id="quizForm">
+        <div id="quizContent"></div>
+        <button type="button" id="submit-btn" onclick="checkScore()">Rapportage Indienen</button>
+    </form>
 
-    <div id="postsContainer">
-        </div>
+    <div id="results"></div>
 </div>
 
 <script>
-    // Laden van bestaande data uit localStorage
-    window.onload = function() {
-        displayPosts();
-    };
+    const questions = [
+        { q: "1. Welk woord is OVT?\n'De verdachte rende de hoek om.'", a: "rende", o: ["rende", "verdachte", "hoek", "om"] },
+        { q: "2. Actief maken: 'De deur werd door mij geforceerd.'", a: "Ik forceerde de deur.", o: ["Ik heb de deur geforceerd.", "Ik forceerde de deur.", "De deur is geforceerd.", "Men forceerde de deur."] },
+        { q: "3. Welk woord is OVT?\n'Wij hoorden een harde klap.'", a: "hoorden", o: ["wij", "hoorden", "harde", "klap"] },
+        { q: "4. Actief maken: 'De verdachte werd door de agent getaserd.'", a: "De agent taserde de verdachte.", o: ["De agent heeft getaserd.", "De agent taserde de verdachte.", "Getaserd werd de verdachte.", "De verdachte is getaserd."] },
+        { q: "5. Spelling OVT: Welke is fout?", a: "De getuige belte.", o: ["De agent pakte.", "De hond snuffelde.", "De getuige belte.", "Het stopte."] },
+        { q: "6. Actief maken: 'De drugs werden door ons gevonden.'", a: "Wij vonden de drugs.", o: ["Wij vonden de drugs.", "Drugs zijn gevonden.", "Men vond de drugs.", "Wij hebben gevonden."] },
+        { q: "7. Welk woord is OVT?\n'De auto slipte op het natte wegdek.'", a: "slipte", o: ["auto", "slipte", "natte", "wegdek"] },
+        { q: "8. Actief maken: 'Het mes werd door de dader weggegooid.'", a: "De dader gooide het mes weg.", o: ["De dader heeft gegooid.", "Gegooid werd het mes.", "De dader gooide het mes weg.", "Het mes is weg."] },
+        { q: "9. Welk woord is OVT?\n'Ik zag een schim in de tuin.'", a: "zag", o: ["ik", "zag", "schim", "tuin"] },
+        { q: "10. Actief maken: 'De kluis werd door hen gekraakt.'", a: "Zij kraakten de kluis.", o: ["Zij kraakten de kluis.", "De kluis is gekraakt.", "Kraken gebeurde door hen.", "Men kraakte de kluis."] },
+        { q: "11. Welk woord is OVT?\n'De agenten omsingelden het pand.'", a: "omsingelden", o: ["agenten", "omsingelden", "het", "pand"] },
+        { q: "12. Actief maken: 'De getuige werd door mij verhoord.'", a: "Ik verhoorde de getuige.", o: ["De getuige is verhoord.", "Ik heb verhoord.", "Ik verhoorde de getuige.", "Men verhoorde."] },
+        { q: "13. OVT van 'vangen' (meervoud)?", a: "vonden", a: "vingen", o: ["vangden", "vangen", "vongen", "vingen"] },
+        { q: "14. Actief maken: 'Het alarm werd door de eigenaar geactiveerd.'", a: "De eigenaar activeerde het alarm.", o: ["De eigenaar activeerde het alarm.", "Het alarm ging af.", "Geactiveerd werd het alarm.", "Men activeerde."] },
+        { q: "15. Welk woord is OVT?\n'Het slachtoffer schreeuwde om hulp.'", a: "schreeuwde", o: ["slachtoffer", "schreeuwde", "om", "hulp"] },
+        { q: "16. Actief maken: 'De ruit is door een baksteen vernield.'", a: "Een baksteen vernielde de ruit.", o: ["Een baksteen vernielde de ruit.", "De ruit ging stuk.", "Vernield is de ruit.", "Men vernielde de ruit."] },
+        { q: "17. Welk woord is OVT?\n'Ik tilde de zware kist op.'", a: "tilde", o: ["ik", "tilde", "zware", "kist"] },
+        { q: "18. Actief maken: 'De verdachte werd in de boeien geslagen.'", a: "Ik sloeg de verdachte in de boeien.", o: ["De verdachte is geboeid.", "In de boeien geslagen.", "Ik sloeg de verdachte in de boeien.", "Boeien werden aangelegd."] },
+        { q: "19. Welk woord is OVT?\n'Hij ontkende elke betrokkenheid.'", a: "ontkende", o: ["hij", "ontkende", "elke", "betrokkenheid"] },
+        { q: "20. Actief maken: 'De camerabeelden werden door ons bekeken.'", a: "Wij bekeken de camerabeelden.", o: ["Wij bekeken de camerabeelden.", "Beelden zijn bekeken.", "Men bekeek de beelden.", "Wij hebben bekeken."] },
+        { q: "21. Welk woord is OVT?\n'Het bloedspoor liep naar de kelder.'", a: "liep", o: ["bloedspoor", "liep", "naar", "kelder"] },
+        { q: "22. Actief maken: 'De straat werd door de politie afgezet.'", a: "De politie zette de straat af.", o: ["De straat is afgezet.", "De politie zette de straat af.", "Afgezet werd de straat.", "Men zette de straat af."] },
+        { q: "23. Welk woord is OVT?\n'Wij fouilleerden de man.'", a: "fouilleerden", o: ["wij", "fouilleerden", "de", "man"] },
+        { q: "24. Actief maken: 'De verklaring werd door haar getekend.'", a: "Zij tekende de verklaring.", o: ["De verklaring is getekend.", "Zij tekende de verklaring.", "Getekend werd er.", "Men tekende."] },
+        { q: "25. Welk woord is OVT?\n'De motor ronkte stationair.'", a: "ronkte", o: ["motor", "ronkte", "stationair", "de"] }
+    ];
 
-    function addPost() {
-        const name = document.getElementById('studentName').value;
-        const text = document.getElementById('pvText').value;
+    const quizContent = document.getElementById('quizContent');
+    questions.forEach((item, index) => {
+        let optionsHtml = item.o.map(opt => `
+            <label>
+                <input type="radio" name="q${index}" value="${opt}"> ${opt}
+            </label>
+        `).join('');
+        
+        quizContent.innerHTML += `
+            <div class="question" id="div-q${index}">
+                <p>${item.q}</p>
+                ${optionsHtml}
+            </div>
+        `;
+    });
 
-        if (name === '' || text === '') {
-            alert("Vul a.u.b. zowel je naam als de tekst in.");
-            return;
+    let timeLeft = 180;
+    const timerDisplay = document.getElementById('timer');
+    const timerInterval = setInterval(() => {
+        let minutes = Math.floor(timeLeft / 60);
+        let seconds = timeLeft % 60;
+        timerDisplay.innerHTML = `Tijd over: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            checkScore();
         }
+        timeLeft--;
+    }, 1000);
 
-        const posts = JSON.parse(localStorage.getItem('pvPosts')) || [];
-        const newPost = {
-            id: Date.now(),
-            student: name,
-            content: text,
-            feedback: []
-        };
-
-        posts.push(newPost);
-        localStorage.setItem('pvPosts', JSON.stringify(posts));
-        
-        // Velden leegmaken
-        document.getElementById('pvText').value = '';
-        displayPosts();
-    }
-
-    function addFeedback(postId) {
-        const feedbackInput = document.getElementById(`fb-input-${postId}`);
-        const feedbackText = feedbackInput.value;
-
-        if (feedbackText === '') return;
-
-        const posts = JSON.parse(localStorage.getItem('pvPosts'));
-        const postIndex = posts.findIndex(p => p.id === postId);
-        
-        posts[postIndex].feedback.push(feedbackText);
-        localStorage.setItem('pvPosts', JSON.stringify(posts));
-        
-        displayPosts();
-    }
-
-    function displayPosts() {
-        const container = document.getElementById('postsContainer');
-        const posts = JSON.parse(localStorage.getItem('pvPosts')) || [];
-        container.innerHTML = '<h2>Ingezonden teksten:</h2>';
-
-        posts.reverse().forEach(post => {
-            let feedbackHtml = post.feedback.map(fb => `<div class="feedback-item">" ${fb} "</div>`).join('');
-            
-            container.innerHTML += `
-                <div class="post">
-                    <strong>${post.student}</strong>:
-                    <p>${post.content}</p>
-                    <div class="feedback-section">
-                        <strong>Feedback van anderen:</strong>
-                        ${feedbackHtml || '<p style="color:gray; font-size:0.8em;">Nog geen feedback ontvangen.</p>'}
-                        <textarea id="fb-input-${post.id}" class="feedback-input" placeholder="Schrijf hier je feedback voor ${post.student}..."></textarea>
-                        <button onclick="addFeedback(${post.id})">Feedback geven</button>
-                    </div>
-                </div>
-            `;
+    function checkScore() {
+        clearInterval(timerInterval);
+        let score = 0;
+        questions.forEach((item, index) => {
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            const div = document.getElementById(`div-q${index}`);
+            if (selected && selected.value === item.a) {
+                score++;
+                div.classList.add('correct');
+            } else {
+                div.classList.add('wrong');
+            }
         });
+
+        const resultsDiv = document.getElementById('results');
+        resultsDiv.style.display = 'block';
+        resultsDiv.innerHTML = `Einde oefening! Je score: ${score} / ${questions.length}`;
+        document.getElementById('submit-btn').style.display = 'none';
+        window.scrollTo(0, 0);
     }
 </script>
 
