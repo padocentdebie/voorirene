@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Les: PV Bevindingen - Feedbackronde</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; max-width: 800px; margin: 20px auto; padding: 20px; background-color: #f4f4f9; }
+        h1 { color: #2c3e50; }
+        .container { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        textarea { width: 100%; height: 100px; margin-bottom: 10px; padding: 10px; border: 1px solid #ccc; border-radius: 4px; resize: vertical; }
+        button { background-color: #3498db; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; }
+        button:hover { background-color: #2980b9; }
+        .post { background: #fff; border-left: 5px solid #3498db; margin-top: 20px; padding: 15px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .feedback-section { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #ddd; }
+        .feedback-item { font-size: 0.9em; background: #f9f9f9; padding: 5px 10px; margin-top: 5px; border-radius: 4px; font-style: italic; }
+        .feedback-input { height: 50px; margin-top: 10px; font-size: 0.85em; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>PV Bevindingen: Inleveren & Feedback</h1>
+    <p>Voer hieronder je tekst voor de 'Bevindingen' in. Na het plaatsen kun je feedback geven op het werk van je medestudenten.</p>
+    
+    <input type="text" id="studentName" placeholder="Je naam" style="width: 100%; padding: 8px; margin-bottom: 10px;">
+    <textarea id="pvText" placeholder="Schrijf hier je tekst voor de PV Bevindingen..."></textarea>
+    <button onclick="addPost()">Tekst Plaatsen</button>
+
+    <div id="postsContainer">
+        </div>
+</div>
+
+<script>
+    // Laden van bestaande data uit localStorage
+    window.onload = function() {
+        displayPosts();
+    };
+
+    function addPost() {
+        const name = document.getElementById('studentName').value;
+        const text = document.getElementById('pvText').value;
+
+        if (name === '' || text === '') {
+            alert("Vul a.u.b. zowel je naam als de tekst in.");
+            return;
+        }
+
+        const posts = JSON.parse(localStorage.getItem('pvPosts')) || [];
+        const newPost = {
+            id: Date.now(),
+            student: name,
+            content: text,
+            feedback: []
+        };
+
+        posts.push(newPost);
+        localStorage.setItem('pvPosts', JSON.stringify(posts));
+        
+        // Velden leegmaken
+        document.getElementById('pvText').value = '';
+        displayPosts();
+    }
+
+    function addFeedback(postId) {
+        const feedbackInput = document.getElementById(`fb-input-${postId}`);
+        const feedbackText = feedbackInput.value;
+
+        if (feedbackText === '') return;
+
+        const posts = JSON.parse(localStorage.getItem('pvPosts'));
+        const postIndex = posts.findIndex(p => p.id === postId);
+        
+        posts[postIndex].feedback.push(feedbackText);
+        localStorage.setItem('pvPosts', JSON.stringify(posts));
+        
+        displayPosts();
+    }
+
+    function displayPosts() {
+        const container = document.getElementById('postsContainer');
+        const posts = JSON.parse(localStorage.getItem('pvPosts')) || [];
+        container.innerHTML = '<h2>Ingezonden teksten:</h2>';
+
+        posts.reverse().forEach(post => {
+            let feedbackHtml = post.feedback.map(fb => `<div class="feedback-item">" ${fb} "</div>`).join('');
+            
+            container.innerHTML += `
+                <div class="post">
+                    <strong>${post.student}</strong>:
+                    <p>${post.content}</p>
+                    <div class="feedback-section">
+                        <strong>Feedback van anderen:</strong>
+                        ${feedbackHtml || '<p style="color:gray; font-size:0.8em;">Nog geen feedback ontvangen.</p>'}
+                        <textarea id="fb-input-${post.id}" class="feedback-input" placeholder="Schrijf hier je feedback voor ${post.student}..."></textarea>
+                        <button onclick="addFeedback(${post.id})">Feedback geven</button>
+                    </div>
+                </div>
+            `;
+        });
+    }
+</script>
+
+</body>
+</html>
